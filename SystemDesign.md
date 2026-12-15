@@ -1748,3 +1748,1115 @@ Try drawing the architecture yourself before moving to the next topic.
 Together, they help build scalable and highly available applications.
 
 **Day 4 Completed – System Design From Scratch.**
+
+# System Design From Scratch – Day 5
+# Clean Code & OOP Basics
+### Classes, Objects, Interfaces, and SOLID Principles
+
+> Beginner-friendly notes. Learn how to write code that is easy to understand, maintain, reuse, and extend.
+
+---
+
+# 1. What is Clean Code?
+
+Clean Code means writing code that is:
+
+- Easy to read.
+- Easy to understand.
+- Easy to modify.
+- Easy to debug.
+- Easy for another developer to work with.
+
+Imagine two developers write the same program.
+
+**Developer A:**
+
+```python
+x = 100
+y = 10
+z = x * y
+print(z)
+```
+
+**Developer B:**
+
+```python
+product_price = 100
+quantity = 10
+
+total_price = product_price * quantity
+
+print(total_price)
+```
+
+Both programs produce the same output.
+
+But Developer B's code is easier to understand.
+
+Why?
+
+Because the variable names explain what the values represent.
+
+**Rule:** Write code for humans to understand, not just for computers to execute.
+
+---
+
+# 2. Common Clean Code Practices
+
+## 2.1 Use Meaningful Variable Names
+
+Bad:
+
+```python
+a = 25
+b = 5
+c = a / b
+```
+
+Good:
+
+```python
+total_distance = 25
+travel_time = 5
+
+average_speed = total_distance / travel_time
+```
+
+## 2.2 Keep Functions Small
+
+Bad:
+
+```python
+def process_user():
+    # Validate user
+    # Create account
+    # Send email
+    # Generate token
+    # Save database record
+    pass
+```
+
+This function handles too many responsibilities.
+
+Better:
+
+```python
+def validate_user():
+    pass
+
+def create_account():
+    pass
+
+def send_email():
+    pass
+
+def generate_token():
+    pass
+```
+
+Each function has one clear responsibility.
+
+## 2.3 Avoid Repeating Code
+
+Imagine you calculate GST in five different places.
+
+If the GST rate changes, you must update five places.
+
+Instead, create one reusable function.
+
+```python
+def calculate_gst(amount, gst_rate):
+    return amount * gst_rate / 100
+
+
+print(calculate_gst(1000, 18))
+print(calculate_gst(2000, 18))
+```
+
+This follows the DRY principle.
+
+**DRY = Don't Repeat Yourself.**
+
+## 2.4 Write Useful Comments
+
+Bad:
+
+```python
+# Add two numbers
+total = a + b
+```
+
+The code already explains what it does.
+
+Better:
+
+```python
+# Apply a discount before calculating the final invoice.
+final_price = price - discount
+```
+
+Comments should explain why something happens when the reason isn't obvious.
+
+---
+
+# 3. What is OOP?
+
+OOP stands for **Object-Oriented Programming**.
+
+It is a programming approach where we organize code around objects.
+
+An object represents something with:
+
+1. Data (attributes).
+2. Behavior (methods).
+
+### Real-world example: Car
+
+A car has data:
+
+- Brand
+- Color
+- Speed
+- Model
+
+A car has behaviors:
+
+- Start
+- Stop
+- Accelerate
+- Brake
+
+In OOP, we represent these using classes and objects.
+
+---
+
+# 4. What is a Class?
+
+A Class is a blueprint used to create objects.
+
+Think of a house blueprint.
+
+A blueprint describes how a house should be built.
+
+But the blueprint itself is not a physical house.
+
+Similarly, a class describes how an object should look and behave.
+
+### Python Example
+
+```python
+class Car:
+
+    def __init__(self, brand, color):
+        self.brand = brand
+        self.color = color
+
+    def start(self):
+        print(self.brand, "is starting")
+
+    def stop(self):
+        print(self.brand, "is stopping")
+```
+
+Understanding the code:
+
+**1. class Car**
+
+Creates a class named Car.
+
+**2. __init__()**
+
+A special method called when an object is created.
+
+**3. self**
+
+Refers to the current object.
+
+**4. self.brand and self.color**
+
+Store the object's data.
+
+**5. start() and stop()**
+
+Methods that define the object's behavior.
+
+---
+
+# 5. What is an Object?
+
+An Object is an actual instance of a class.
+
+Example:
+
+```python
+class Car:
+
+    def __init__(self, brand, color):
+        self.brand = brand
+        self.color = color
+
+    def start(self):
+        print(self.brand, "is starting")
+
+
+car1 = Car("BMW", "Black")
+car2 = Car("Audi", "White")
+
+car1.start()
+car2.start()
+```
+
+Output:
+
+```text
+BMW is starting
+Audi is starting
+```
+
+Here:
+
+- Car = Class
+- car1 = Object
+- car2 = Object
+
+Both objects use the same class but have different data.
+
+### Class vs Object
+
+| Class | Object |
+|---|---|
+| Blueprint | Actual instance |
+| Defines properties and methods | Contains actual values |
+| Created using class keyword | Created by calling the class |
+| Example: Car | Example: BMW car |
+
+---
+
+# 6. Four Pillars of OOP
+
+There are four major concepts in Object-Oriented Programming.
+
+1. Encapsulation
+2. Inheritance
+3. Polymorphism
+4. Abstraction
+
+## 6.1 Encapsulation
+
+Encapsulation means keeping data and the methods that operate on that data together.
+
+It also means controlling how important data is accessed or modified.
+
+### Real-world example: Bank Account
+
+You have money in your bank account.
+
+You shouldn't be able to change your account balance randomly.
+
+Instead, you use operations like deposit and withdraw.
+
+```python
+class BankAccount:
+
+    def __init__(self, balance):
+        self.__balance = balance
+
+    def deposit(self, amount):
+        if amount > 0:
+            self.__balance += amount
+
+    def get_balance(self):
+        return self.__balance
+
+
+account = BankAccount(1000)
+
+account.deposit(500)
+
+print(account.get_balance())
+```
+
+Output:
+
+```text
+1500
+```
+
+Understanding:
+
+- `__balance` uses Python's name-mangling convention.
+- `deposit()` controls how money is added.
+- `get_balance()` provides controlled access to the balance.
+
+**Why use Encapsulation?**
+
+To protect data from uncontrolled modification and keep related logic together.
+
+Note: Python's double underscore is not strict private access like some other languages; it uses name mangling.
+
+## 6.2 Inheritance
+
+Inheritance allows one class to reuse properties and methods from another class.
+
+### Real-world example
+
+Imagine you have a parent class called Animal.
+
+Different animals can inherit common behavior.
+
+```python
+class Animal:
+
+    def eat(self):
+        print("Animal is eating")
+
+
+class Dog(Animal):
+
+    def bark(self):
+        print("Dog is barking")
+
+
+dog = Dog()
+
+dog.eat()
+dog.bark()
+```
+
+Output:
+
+```text
+Animal is eating
+Dog is barking
+```
+
+Here:
+
+- Animal = Parent class.
+- Dog = Child class.
+- Dog inherits the `eat()` method.
+
+**Why use Inheritance?**
+
+To reuse common functionality instead of writing the same code repeatedly.
+
+## 6.3 Polymorphism
+
+Polymorphism means one interface or method name can have different behaviors depending on the object.
+
+### Real-world example
+
+Different animals make different sounds.
+
+```python
+class Dog:
+
+    def sound(self):
+        print("Bark")
+
+
+class Cat:
+
+    def sound(self):
+        print("Meow")
+
+
+class Cow:
+
+    def sound(self):
+        print("Moo")
+
+
+animals = [Dog(), Cat(), Cow()]
+
+for animal in animals:
+    animal.sound()
+```
+
+Output:
+
+```text
+Bark
+Meow
+Moo
+```
+
+The same method name `sound()` behaves differently for different objects.
+
+**Why use Polymorphism?**
+
+It allows different objects to be used through a common interface without writing separate logic for every object type.
+
+## 6.4 Abstraction
+
+Abstraction means hiding unnecessary implementation details and exposing only what the user needs.
+
+### Real-world example: ATM
+
+When you withdraw money:
+
+1. Insert your card.
+2. Enter your PIN.
+3. Enter the amount.
+4. Receive your money.
+
+You don't need to understand the internal banking operations.
+
+The ATM hides the complexity.
+
+### Python Example
+
+Python provides the `abc` module to create abstract classes.
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Payment(ABC):
+
+    @abstractmethod
+    def pay(self, amount):
+        pass
+
+
+class UpiPayment(Payment):
+
+    def pay(self, amount):
+        print("Paid using UPI:", amount)
+
+
+class CardPayment(Payment):
+
+    def pay(self, amount):
+        print("Paid using Card:", amount)
+
+
+payment = UpiPayment()
+
+payment.pay(500)
+```
+
+Output:
+
+```text
+Paid using UPI: 500
+```
+
+The `Payment` class defines what a payment method must provide.
+
+The individual payment classes define how payment happens.
+
+**Why use Abstraction?**
+
+To hide implementation complexity and expose only essential operations.
+
+---
+
+# 7. What is an Interface?
+
+An Interface describes a set of methods that a class is expected to implement.
+
+Think of a contract.
+
+If a company requires every payment provider to support a `pay()` operation, each provider must implement that operation.
+
+Python doesn't have a dedicated `interface` keyword like Java.
+
+We can use Abstract Base Classes (ABC) to achieve a similar design.
+
+### Example
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Notification(ABC):
+
+    @abstractmethod
+    def send(self, message):
+        pass
+
+
+class EmailNotification(Notification):
+
+    def send(self, message):
+        print("Sending Email:", message)
+
+
+class SMSNotification(Notification):
+
+    def send(self, message):
+        print("Sending SMS:", message)
+```
+
+Both classes follow the same contract.
+
+But they implement it differently.
+
+### Why are Interfaces Useful?
+
+Imagine building a notification system.
+
+Today you support Email.
+
+Tomorrow you want to add SMS.
+
+Next month you want to add WhatsApp.
+
+Without a common interface, your code may become difficult to manage.
+
+With a common interface, each notification provider follows the same structure.
+
+---
+
+# 8. What is SOLID?
+
+SOLID is a collection of five software design principles.
+
+These principles help developers write code that is:
+
+- Easier to maintain.
+- Easier to extend.
+- Easier to test.
+- Less tightly coupled.
+- More organized.
+
+SOLID stands for:
+
+| Letter | Principle |
+|---|---|
+| S | Single Responsibility Principle |
+| O | Open/Closed Principle |
+| L | Liskov Substitution Principle |
+| I | Interface Segregation Principle |
+| D | Dependency Inversion Principle |
+
+Let's understand each one.
+
+---
+
+# 9. S – Single Responsibility Principle (SRP)
+
+**A class should have one main responsibility.**
+
+Imagine a class called UserManager.
+
+It handles:
+
+- User registration.
+- Sending emails.
+- Generating reports.
+- Saving database records.
+
+This class has too many responsibilities.
+
+If email functionality changes, you may need to modify UserManager.
+
+### Bad Example
+
+```python
+class UserManager:
+
+    def register_user(self):
+        print("Registering user")
+
+    def send_email(self):
+        print("Sending email")
+
+    def generate_report(self):
+        print("Generating report")
+```
+
+### Better Example
+
+```python
+class UserManager:
+
+    def register_user(self):
+        print("Registering user")
+
+
+class EmailService:
+
+    def send_email(self):
+        print("Sending email")
+
+
+class ReportService:
+
+    def generate_report(self):
+        print("Generating report")
+```
+
+Now each class has a clear responsibility.
+
+**Remember:** One class should have one main reason to change.
+
+---
+
+# 10. O – Open/Closed Principle (OCP)
+
+**Software should be open for extension but closed for modification.**
+
+Meaning:
+
+You should be able to add new functionality without repeatedly changing existing working code.
+
+### Example: Payment System
+
+Bad approach:
+
+```python
+class Payment:
+
+    def pay(self, payment_type):
+
+        if payment_type == "UPI":
+            print("Paying using UPI")
+
+        elif payment_type == "CARD":
+            print("Paying using Card")
+```
+
+Whenever you add another payment method, you must modify this class.
+
+### Better Approach
+
+```python
+class Payment:
+
+    def pay(self):
+        pass
+
+
+class UpiPayment(Payment):
+
+    def pay(self):
+        print("Paying using UPI")
+
+
+class CardPayment(Payment):
+
+    def pay(self):
+        print("Paying using Card")
+
+
+class WalletPayment(Payment):
+
+    def pay(self):
+        print("Paying using Wallet")
+```
+
+Now you can add a new payment class without modifying the existing payment implementations.
+
+**Remember:** Add new behavior by extending the system rather than constantly modifying existing code.
+
+---
+
+# 11. L – Liskov Substitution Principle (LSP)
+
+**A child class should be usable wherever its parent class is expected without breaking the program's expected behavior.**
+
+Let's understand with an example.
+
+Imagine a Bird class with a `fly()` method.
+
+```python
+class Bird:
+
+    def fly(self):
+        print("Bird is flying")
+```
+
+Now create a Penguin class that inherits Bird.
+
+```python
+class Penguin(Bird):
+
+    def fly(self):
+        raise Exception("Penguins cannot fly")
+```
+
+Problem:
+
+A penguin cannot perform the behavior promised by the parent class.
+
+This breaks the expected behavior.
+
+### Better Design
+
+```python
+class Bird:
+    pass
+
+
+class FlyingBird(Bird):
+
+    def fly(self):
+        print("Flying")
+
+
+class Penguin(Bird):
+
+    def swim(self):
+        print("Swimming")
+```
+
+Now the class structure matches the actual capabilities of each bird.
+
+**Remember:** Don't force child classes to support behavior they cannot correctly perform.
+
+---
+
+# 12. I – Interface Segregation Principle (ISP)
+
+**Don't force a class to implement methods it doesn't need.**
+
+Imagine an interface for a machine:
+
+```python
+class Machine:
+
+    def print_document(self):
+        pass
+
+    def scan_document(self):
+        pass
+
+    def fax_document(self):
+        pass
+```
+
+Now imagine a basic printer that can only print.
+
+It shouldn't be forced to implement scanning and faxing.
+
+### Better Approach
+
+Separate the interfaces by responsibility.
+
+```python
+class Printer:
+
+    def print_document(self):
+        pass
+
+
+class Scanner:
+
+    def scan_document(self):
+        pass
+
+
+class Fax:
+
+    def fax_document(self):
+        pass
+```
+
+Now a basic printer only needs to support printing.
+
+A multifunction printer can implement all three capabilities.
+
+**Remember:** Keep interfaces small and focused.
+
+---
+
+# 13. D – Dependency Inversion Principle (DIP)
+
+**High-level modules should not depend directly on low-level implementation details. Both should depend on abstractions.**
+
+This sounds complicated, so let's understand it.
+
+Imagine your application sends notifications.
+
+Your business logic should not be tightly connected to Gmail or SMS implementation.
+
+Instead, it should depend on a common notification interface.
+
+### Example
+
+```python
+from abc import ABC, abstractmethod
+
+
+class NotificationService(ABC):
+
+    @abstractmethod
+    def send(self, message):
+        pass
+
+
+class EmailService(NotificationService):
+
+    def send(self, message):
+        print("Email sent:", message)
+
+
+class SMSService(NotificationService):
+
+    def send(self, message):
+        print("SMS sent:", message)
+
+
+class UserManager:
+
+    def __init__(self, notification_service):
+        self.notification_service = notification_service
+
+    def register_user(self):
+        print("User registered")
+        self.notification_service.send("Welcome!")
+
+
+email = EmailService()
+
+user = UserManager(email)
+
+user.register_user()
+```
+
+Output:
+
+```text
+User registered
+Email sent: Welcome!
+```
+
+Now you can replace EmailService with SMSService without changing UserManager.
+
+```python
+sms = SMSService()
+
+user = UserManager(sms)
+
+user.register_user()
+```
+
+**Remember:** Depend on abstractions, not concrete implementations.
+
+---
+
+# 14. SOLID Principles – Quick Revision
+
+| Principle | Simple Meaning |
+|---|---|
+| SRP | One class, one main responsibility |
+| OCP | Extend functionality without repeatedly modifying existing code |
+| LSP | Child classes should work correctly wherever the parent is expected |
+| ISP | Don't force classes to implement unnecessary methods |
+| DIP | Depend on abstractions instead of concrete implementations |
+
+### Easy way to remember
+
+- S = One responsibility.
+- O = Extend, don't constantly modify.
+- L = Child should behave correctly.
+- I = Small, focused interfaces.
+- D = Depend on abstractions.
+
+---
+
+# 15. How OOP and SOLID Help in Real Projects
+
+Imagine you're developing an Instagram-like application.
+
+Your application has:
+
+- User registration.
+- Authentication.
+- Post creation.
+- Image uploads.
+- Comments.
+- Notifications.
+
+Without proper organization, everything may end up in one large file or class.
+
+A better structure:
+
+```text
+instagram_app/
+│
+├── users/
+│   ├── user_service.py
+│   ├── user_repository.py
+│   └── user_model.py
+│
+├── posts/
+│   ├── post_service.py
+│   ├── post_repository.py
+│   └── post_model.py
+│
+├── notifications/
+│   ├── email_service.py
+│   ├── sms_service.py
+│   └── notification_interface.py
+│
+├── authentication/
+│   ├── auth_service.py
+│   └── token_service.py
+│
+└── main.py
+```
+
+Each module has a clear responsibility.
+
+Benefits:
+
+1. Easier debugging.
+2. Easier testing.
+3. Easier collaboration.
+4. Easier maintenance.
+5. Easier addition of new features.
+
+---
+
+# 16. Important Interview Questions
+
+### Q1. What is OOP?
+
+OOP is a programming paradigm that organizes software around objects containing data and behavior.
+
+### Q2. What is a Class?
+
+A class is a blueprint used to create objects.
+
+### Q3. What is an Object?
+
+An object is an instance of a class.
+
+### Q4. What are the four pillars of OOP?
+
+Encapsulation, Inheritance, Polymorphism, and Abstraction.
+
+### Q5. What is Encapsulation?
+
+Encapsulation combines data and related methods and controls how that data is accessed or modified.
+
+### Q6. What is Inheritance?
+
+Inheritance allows a child class to reuse properties and methods from a parent class.
+
+### Q7. What is Polymorphism?
+
+Polymorphism allows the same method or interface to have different implementations.
+
+### Q8. What is Abstraction?
+
+Abstraction hides implementation details and exposes essential functionality.
+
+### Q9. What is an Interface?
+
+An interface defines a contract that implementing classes are expected to follow.
+
+### Q10. What is SOLID?
+
+SOLID is a set of five design principles that help create maintainable and extensible software.
+
+### Q11. What is the Single Responsibility Principle?
+
+A class should have one main responsibility and one primary reason to change.
+
+### Q12. What is the Open/Closed Principle?
+
+Software should allow new functionality to be added without repeatedly modifying existing code.
+
+### Q13. What is Dependency Injection?
+
+Dependency Injection is a technique where an object receives the dependencies it needs from outside instead of creating them internally.
+
+---
+
+# 17. Practical Exercises
+
+Try these exercises yourself before looking for solutions.
+
+## Exercise 1: Create a Class
+
+Create a class called `Student`.
+
+Requirements:
+
+- Store student name.
+- Store student age.
+- Create a method called `display_details()`.
+- Create two student objects.
+
+## Exercise 2: Understand Inheritance
+
+Create:
+
+- Parent class: Vehicle.
+- Child class: Bike.
+- Parent method: `start()`.
+- Child method: `ride()`.
+
+Create a Bike object and call both methods.
+
+## Exercise 3: Understand Polymorphism
+
+Create three classes:
+
+- Dog.
+- Cat.
+- Cow.
+
+Each class should have a method called `sound()`.
+
+Call the method using a loop.
+
+## Exercise 4: Understand Abstraction
+
+Create an abstract class called `Payment`.
+
+It should contain an abstract method called `pay()`.
+
+Create two implementations:
+
+- UpiPayment.
+- CardPayment.
+
+## Exercise 5: Understand SOLID
+
+Create a notification system that supports:
+
+- Email.
+- SMS.
+- WhatsApp.
+
+Try designing it using:
+
+- Single Responsibility Principle.
+- Open/Closed Principle.
+- Dependency Inversion Principle.
+
+---
+
+# 18. Day 5 Final Revision
+
+Before moving to the next topic, make sure you understand:
+
+- [ ] What is Clean Code?
+- [ ] What is DRY?
+- [ ] What is a Class?
+- [ ] What is an Object?
+- [ ] What is `self` in Python?
+- [ ] What is Encapsulation?
+- [ ] What is Inheritance?
+- [ ] What is Polymorphism?
+- [ ] What is Abstraction?
+- [ ] What is an Interface?
+- [ ] What are all five SOLID principles?
+- [ ] How do OOP and SOLID help in real projects?
+
+---
+
+# Final Takeaway
+
+Clean Code makes code easier to read and maintain.
+
+OOP helps organize code using classes and objects.
+
+SOLID helps design software that is easier to extend, test, and maintain.
+
+**Day 5 Completed – System Design From Scratch.**

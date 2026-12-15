@@ -250,7 +250,7 @@ class Solution:
             stack.append(i)
 
         return ans
-'''
+
 class Solution:
     def largestRectangleArea(self, heights: List[int]) -> int:
         stack = [-1]
@@ -269,3 +269,106 @@ class Solution:
             max_area = max(max_area, height * width)
         
         return max_area
+
+
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
+class Solution:
+    def reverseList(head):
+        node = None
+
+        while head:
+            temp = head.next
+            head.next = node
+            node = head
+            head = temp
+        
+        return node
+
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
+class Solution:
+    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
+        if not head:
+            return None
+
+        tail = head
+
+        for _ in range(k):
+            if not tail:
+                return head
+            tail = tail.next
+
+        def reverse(cur, end):
+            prev = None
+
+            while cur != end:
+                next = cur.next
+                cur.next = prev
+                prev = cur
+                cur = next
+
+            return prev      
+
+        new_head = reverse(head, tail)
+        head.next = self.reverseKGroup(tail, k)
+
+        return new_head            
+
+        
+class Node:
+    def __init__(self, key, val):
+        self.key = key
+        self.val = val
+        self.prev = None
+        self.next = None
+
+class LRUCache:
+
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = {}
+
+        self.oldest = Node(0, 0)
+        self.latest = Node(0, 0)
+        self.oldest.next = self.latest
+        self.latest.prev = self.oldest
+        
+
+    def get(self, key: int) -> int:
+        if key in self.cache:
+            self.remove(self.cache[key])
+            self.insert(self.cache[key])
+            return self.cache[key].val
+        return -1
+
+    def remove(self, node):
+        prev, next = node.prev, node.next
+        prev.next = next
+        next.prev = prev
+    
+    def insert(self, node):
+        prev, next = self.latest.prev, self.latest
+        prev.next = next.prev = node
+        node.next = next
+        node.prev = prev
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            self.remove(self.cache[key])
+        self.cache[key] = Node(key, value)
+        self.insert(self.cache[key])
+
+        if len(self.cache) > self.cap:
+            lru = self.oldest.next
+            self.remove(lru)
+            del self.cache[lru.key]
+        
+
+'''
