@@ -2860,3 +2860,1064 @@ OOP helps organize code using classes and objects.
 SOLID helps design software that is easier to extend, test, and maintain.
 
 **Day 5 Completed – System Design From Scratch.**
+
+# System Design From Scratch – Day 6
+# First Baby LLD: Design a Parking Lot
+### Breaking a Problem into Classes, Enums & Methods
+
+> Beginner-friendly notes. We'll learn how to convert a real-world problem into classes, objects, relationships, and methods using Python.
+
+---
+
+# 1. What is LLD?
+
+LLD stands for **Low-Level Design**.
+
+It focuses on how we organize and implement the internal structure of a software application.
+
+In simple terms:
+
+- HLD (High-Level Design) = How the overall system is structured.
+- LLD (Low-Level Design) = How individual components and classes work internally.
+
+### Example
+
+Imagine you're building an Instagram-like application.
+
+HLD focuses on:
+- Frontend.
+- Backend.
+- Database.
+- Load Balancer.
+- Cache.
+- Services.
+
+LLD focuses on:
+- User class.
+- Post class.
+- Comment class.
+- Like class.
+- Methods such as `create_post()` and `add_comment()`.
+
+### What does LLD help us understand?
+
+1. How to divide a large problem into smaller components.
+2. Which classes are required.
+3. What data each class should store.
+4. What methods each class should have.
+5. How classes communicate with each other.
+
+---
+
+# 2. Understanding the Parking Lot Problem
+
+Imagine you're asked to design software for a parking lot.
+
+A parking lot has:
+
+- Multiple parking floors.
+- Multiple parking spots on each floor.
+- Different vehicle types.
+- Entry gates.
+- Exit gates.
+- Parking tickets.
+- Payment systems.
+
+The application should:
+
+1. Allow vehicles to enter.
+2. Find an available parking spot.
+3. Assign a spot to the vehicle.
+4. Generate a parking ticket.
+5. Calculate parking charges.
+6. Accept payment.
+7. Release the parking spot after exit.
+
+Before writing code, we need to understand the requirements.
+
+---
+
+# 3. Step 1 – Identify the Requirements
+
+First, write down what the system should do.
+
+### Functional Requirements
+
+Functional requirements describe what the application must do.
+
+| Requirement | Description |
+|---|---|
+| Vehicle Entry | Allow vehicles to enter |
+| Spot Allocation | Find an available parking spot |
+| Ticket Generation | Generate a ticket for the vehicle |
+| Vehicle Exit | Allow vehicles to leave |
+| Payment | Calculate and collect parking charges |
+| Spot Release | Make the parking spot available again |
+
+### Non-Functional Requirements
+
+Non-functional requirements describe how the system should behave.
+
+Examples:
+
+- The system should be reliable.
+- The system should respond quickly.
+- Two vehicles should not receive the same parking spot.
+- The system should be easy to maintain.
+- The system should support additional vehicle types in the future.
+
+**Important:** In LLD interviews, clarify requirements before jumping into code.
+
+---
+
+# 4. Step 2 – Identify the Real-World Entities
+
+Now look at the parking lot problem.
+
+What are the important things involved?
+
+Think about nouns in the problem statement.
+
+- Parking Lot
+- Parking Floor
+- Parking Spot
+- Vehicle
+- Ticket
+- Payment
+- Entry Gate
+- Exit Gate
+
+These are potential classes.
+
+### What is a Class?
+
+A class is a blueprint used to create objects.
+
+For example:
+
+```python
+class Vehicle:
+    pass
+```
+
+We can create different vehicle objects from this class.
+
+```python
+car1 = Vehicle()
+car2 = Vehicle()
+bike1 = Vehicle()
+```
+
+Each object represents a different vehicle.
+
+---
+
+# 5. Step 3 – Understand Enums
+
+Before designing the classes, let's understand Enums.
+
+An Enum is used when a variable should have a limited set of predefined values.
+
+### Real-world example
+
+A vehicle can have only a few supported types:
+
+- Car
+- Bike
+- Truck
+
+Instead of using random strings everywhere, we define an Enum.
+
+### Python Example
+
+```python
+from enum import Enum
+
+
+class VehicleType(Enum):
+    BIKE = "bike"
+    CAR = "car"
+    TRUCK = "truck"
+```
+
+Now we can use:
+
+```python
+vehicle_type = VehicleType.CAR
+
+print(vehicle_type)
+print(vehicle_type.value)
+```
+
+Output:
+
+```text
+VehicleType.CAR
+car
+```
+
+### Why use Enums?
+
+Without Enums:
+
+```python
+vehicle_type = "car"
+vehicle_type = "Car"
+vehicle_type = "CAR"
+```
+
+These different strings may create inconsistencies.
+
+With Enums:
+
+```python
+vehicle_type = VehicleType.CAR
+```
+
+We use a consistent predefined value.
+
+### Enums required for our Parking Lot
+
+```python
+from enum import Enum
+
+
+class VehicleType(Enum):
+    BIKE = "bike"
+    CAR = "car"
+    TRUCK = "truck"
+
+
+class SpotType(Enum):
+    BIKE = "bike"
+    CAR = "car"
+    LARGE = "large"
+
+
+class TicketStatus(Enum):
+    ACTIVE = "active"
+    PAID = "paid"
+    CLOSED = "closed"
+
+
+class PaymentStatus(Enum):
+    PENDING = "pending"
+    SUCCESS = "success"
+    FAILED = "failed"
+```
+
+---
+
+# 6. Step 4 – Identify Classes, Attributes and Methods
+
+Every class generally contains:
+
+**Attributes:** Data stored inside the object.
+
+**Methods:** Actions the object can perform.
+
+Let's design our parking lot.
+
+## Class 1: Vehicle
+
+A vehicle represents a car, bike, or truck.
+
+### Attributes
+
+- License plate.
+- Vehicle type.
+
+### Methods
+
+- Get vehicle details.
+
+```python
+class Vehicle:
+
+    def __init__(self, license_plate, vehicle_type):
+        self.license_plate = license_plate
+        self.vehicle_type = vehicle_type
+
+    def get_details(self):
+        return {
+            "license_plate": self.license_plate,
+            "vehicle_type": self.vehicle_type.value
+        }
+```
+
+Create a vehicle:
+
+```python
+car = Vehicle("KA01AB1234", VehicleType.CAR)
+
+print(car.get_details())
+```
+
+Output:
+
+```text
+{'license_plate': 'KA01AB1234', 'vehicle_type': 'car'}
+```
+
+## Class 2: ParkingSpot
+
+Represents an individual parking spot.
+
+### Attributes
+
+- Spot ID.
+- Spot type.
+- Availability.
+- Parked vehicle.
+
+### Methods
+
+- Check availability.
+- Park a vehicle.
+- Remove a vehicle.
+
+```python
+class ParkingSpot:
+
+    def __init__(self, spot_id, spot_type):
+        self.spot_id = spot_id
+        self.spot_type = spot_type
+        self.vehicle = None
+
+    def is_available(self):
+        return self.vehicle is None
+
+    def park_vehicle(self, vehicle):
+        if self.is_available():
+            self.vehicle = vehicle
+            return True
+
+        return False
+
+    def remove_vehicle(self):
+        vehicle = self.vehicle
+        self.vehicle = None
+        return vehicle
+```
+
+Example:
+
+```python
+spot = ParkingSpot(1, SpotType.CAR)
+
+print(spot.is_available())
+
+spot.park_vehicle(car)
+
+print(spot.is_available())
+```
+
+Output:
+
+```text
+True
+False
+```
+
+The spot was available initially.
+
+After parking the car, it became unavailable.
+
+## Class 3: ParkingFloor
+
+A parking lot can contain multiple floors.
+
+Each floor can contain multiple parking spots.
+
+### Attributes
+
+- Floor ID.
+- List of parking spots.
+
+### Methods
+
+- Add parking spot.
+- Find available spot.
+- Get floor details.
+
+```python
+class ParkingFloor:
+
+    def __init__(self, floor_id):
+        self.floor_id = floor_id
+        self.spots = []
+
+    def add_spot(self, spot):
+        self.spots.append(spot)
+
+    def find_available_spot(self, spot_type):
+
+        for spot in self.spots:
+
+            if spot.is_available() and spot.spot_type == spot_type:
+                return spot
+
+        return None
+```
+
+Example:
+
+```python
+floor1 = ParkingFloor(1)
+
+floor1.add_spot(ParkingSpot(101, SpotType.CAR))
+floor1.add_spot(ParkingSpot(102, SpotType.BIKE))
+
+available_spot = floor1.find_available_spot(SpotType.CAR)
+
+print(available_spot.spot_id)
+```
+
+Output:
+
+```text
+101
+```
+
+## Class 4: ParkingTicket
+
+Whenever a vehicle enters, the system generates a ticket.
+
+### Attributes
+
+- Ticket ID.
+- Vehicle.
+- Parking spot.
+- Entry time.
+- Ticket status.
+
+### Methods
+
+- Get ticket details.
+- Calculate parking duration.
+
+```python
+from datetime import datetime
+
+
+class ParkingTicket:
+
+    def __init__(self, ticket_id, vehicle, spot):
+        self.ticket_id = ticket_id
+        self.vehicle = vehicle
+        self.spot = spot
+        self.entry_time = datetime.now()
+        self.status = TicketStatus.ACTIVE
+
+    def get_details(self):
+        return {
+            "ticket_id": self.ticket_id,
+            "license_plate": self.vehicle.license_plate,
+            "spot_id": self.spot.spot_id,
+            "status": self.status.value
+        }
+```
+
+## Class 5: Payment
+
+Represents the payment made by a vehicle owner.
+
+### Attributes
+
+- Payment ID.
+- Amount.
+- Payment status.
+
+### Methods
+
+- Process payment.
+- Check payment status.
+
+```python
+class Payment:
+
+    def __init__(self, payment_id, amount):
+        self.payment_id = payment_id
+        self.amount = amount
+        self.status = PaymentStatus.PENDING
+
+    def process_payment(self):
+        self.status = PaymentStatus.SUCCESS
+        return True
+```
+
+This is a simplified payment simulation, not a real payment gateway integration.
+
+---
+
+# 7. Step 5 – Understand Relationships Between Classes
+
+This is one of the most important parts of LLD.
+
+Classes don't work independently.
+
+They communicate with each other.
+
+Let's understand the relationships.
+
+### Parking Lot Structure
+
+```text
+ParkingLot
+    |
+    |---- ParkingFloor 1
+    |          |
+    |          |---- ParkingSpot 101
+    |          |---- ParkingSpot 102
+    |
+    |---- ParkingFloor 2
+               |
+               |---- ParkingSpot 201
+               |---- ParkingSpot 202
+```
+
+### Relationship 1: ParkingLot HAS ParkingFloors
+
+A Parking Lot contains multiple floors.
+
+### Relationship 2: ParkingFloor HAS ParkingSpots
+
+Each floor contains multiple parking spots.
+
+### Relationship 3: ParkingSpot HAS a Vehicle
+
+A parking spot can hold one vehicle at a time.
+
+### Relationship 4: ParkingTicket HAS a Vehicle and ParkingSpot
+
+A ticket records which vehicle occupies which spot.
+
+### Relationship 5: Payment belongs to a Parking Session
+
+Payment settles the parking charges for a particular parking session.
+
+---
+
+# 8. Step 6 – Design the Main ParkingLot Class
+
+Now we have most of our individual classes.
+
+But who coordinates everything?
+
+We need a main class called `ParkingLot`.
+
+Its responsibility is to coordinate:
+
+- Parking floors.
+- Vehicle entry.
+- Spot allocation.
+- Ticket generation.
+- Vehicle exit.
+- Payment.
+
+```python
+class ParkingLot:
+
+    def __init__(self):
+        self.floors = []
+        self.tickets = []
+
+    def add_floor(self, floor):
+        self.floors.append(floor)
+
+    def park_vehicle(self, vehicle):
+
+        for floor in self.floors:
+
+            spot_type = self.get_spot_type(vehicle.vehicle_type)
+
+            spot = floor.find_available_spot(spot_type)
+
+            if spot:
+                spot.park_vehicle(vehicle)
+
+                ticket = ParkingTicket(
+                    len(self.tickets) + 1,
+                    vehicle,
+                    spot
+                )
+
+                self.tickets.append(ticket)
+
+                return ticket
+
+        return None
+
+    def get_spot_type(self, vehicle_type):
+
+        if vehicle_type == VehicleType.BIKE:
+            return SpotType.BIKE
+
+        elif vehicle_type == VehicleType.CAR:
+            return SpotType.CAR
+
+        elif vehicle_type == VehicleType.TRUCK:
+            return SpotType.LARGE
+
+        return None
+```
+
+This class coordinates the parking operation.
+
+---
+
+# 9. Step 7 – Understand the Complete Parking Flow
+
+Let's understand what happens when a car enters the parking lot.
+
+### Vehicle Entry
+
+```text
+          Car Enters
+               |
+               v
+       Identify Vehicle Type
+               |
+               v
+       Find Available Spot
+               |
+          +----+----+
+          |         |
+       Available   Not Available
+          |         |
+          v         v
+      Allocate    Try Another
+        Spot         Spot
+          |
+          v
+     Generate Ticket
+          |
+          v
+       Car Parked
+```
+
+### Vehicle Exit
+
+```text
+        Vehicle Requests Exit
+                 |
+                 v
+          Find Active Ticket
+                 |
+                 v
+         Calculate Duration
+                 |
+                 v
+          Calculate Charges
+                 |
+                 v
+             Payment
+                 |
+                 v
+         Mark Ticket Paid
+                 |
+                 v
+          Release Spot
+                 |
+                 v
+           Vehicle Exits
+```
+
+---
+
+# 10. Step 8 – Parking Fee Calculation
+
+Suppose the parking charges are:
+
+| Vehicle | Price per hour |
+|---|---:|
+| Bike | ₹10 |
+| Car | ₹20 |
+| Truck | ₹40 |
+
+We can create a fee calculator.
+
+```python
+from datetime import datetime
+import math
+
+
+class FeeCalculator:
+
+    RATES = {
+        VehicleType.BIKE: 10,
+        VehicleType.CAR: 20,
+        VehicleType.TRUCK: 40
+    }
+
+    def calculate_fee(self, vehicle_type, entry_time, exit_time):
+
+        duration = exit_time - entry_time
+
+        hours = math.ceil(duration.total_seconds() / 3600)
+
+        hours = max(1, hours)
+
+        rate = self.RATES[vehicle_type]
+
+        return hours * rate
+```
+
+Example:
+
+```python
+entry_time = datetime(2026, 12, 17, 10, 0)
+exit_time = datetime(2026, 12, 17, 12, 30)
+
+calculator = FeeCalculator()
+
+fee = calculator.calculate_fee(
+    VehicleType.CAR,
+    entry_time,
+    exit_time
+)
+
+print(fee)
+```
+
+Output:
+
+```text
+60
+```
+
+Explanation:
+
+- Entry: 10:00 AM.
+- Exit: 12:30 PM.
+- Duration: 2.5 hours.
+- Rounded billing duration: 3 hours.
+- Car rate: ₹20/hour.
+- Total: ₹60.
+
+This is a sample pricing policy. Real parking systems may use different billing rules.
+
+---
+
+# 11. Step 9 – Complete Class Diagram
+
+A Class Diagram visually represents classes and their relationships.
+
+```text
++----------------------+
+|      ParkingLot      |
++----------------------+
+| - floors             |
+| - tickets            |
++----------------------+
+| + add_floor()        |
+| + park_vehicle()     |
++----------------------+
+           |
+           | contains
+           v
++----------------------+
+|     ParkingFloor     |
++----------------------+
+| - floor_id           |
+| - spots              |
++----------------------+
+| + add_spot()         |
+| + find_available()   |
++----------------------+
+           |
+           | contains
+           v
++----------------------+
+|      ParkingSpot     |
++----------------------+
+| - spot_id            |
+| - spot_type          |
+| - vehicle            |
++----------------------+
+| + is_available()     |
+| + park_vehicle()     |
+| + remove_vehicle()   |
++----------------------+
+
++----------------------+
+|       Vehicle        |
++----------------------+
+| - license_plate      |
+| - vehicle_type       |
++----------------------+
+| + get_details()      |
++----------------------+
+
++----------------------+
+|    ParkingTicket     |
++----------------------+
+| - ticket_id          |
+| - vehicle            |
+| - spot               |
+| - entry_time         |
+| - status             |
++----------------------+
+| + get_details()      |
++----------------------+
+
++----------------------+
+|        Payment       |
++----------------------+
+| - payment_id         |
+| - amount             |
+| - status             |
++----------------------+
+| + process_payment()  |
++----------------------+
+```
+
+---
+
+# 12. Step 10 – Important LLD Concepts Used Here
+
+Let's connect our Parking Lot design with Day 5 concepts.
+
+| Concept | Where We Use It |
+|---|---|
+| Class | Vehicle, ParkingSpot, ParkingFloor |
+| Object | Individual car, floor, and parking spot |
+| Encapsulation | ParkingSpot controls vehicle allocation |
+| Abstraction | Fee calculation and payment interfaces |
+| Enum | VehicleType, SpotType, TicketStatus |
+| Composition | ParkingLot contains floors; floors contain spots |
+| Single Responsibility | Separate fee calculator, payment, and vehicle classes |
+
+### Why separate FeeCalculator from ParkingLot?
+
+Because calculating fees and managing parking spots are different responsibilities.
+
+If pricing rules change, we shouldn't need to rewrite the entire ParkingLot class.
+
+This follows the Single Responsibility Principle.
+
+---
+
+# 13. Important Improvements for Production-Level Design
+
+Our current design is intentionally simple.
+
+A real parking lot system would need additional considerations.
+
+### 1. Prevent Double Allocation
+
+Two vehicles should never receive the same parking spot.
+
+We need safe allocation using database transactions or appropriate locking when multiple requests happen simultaneously.
+
+### 2. Ticket Management
+
+We should store tickets in a database.
+
+A ticket should have a unique ID and a reliable status.
+
+### 3. Payment Gateway
+
+Instead of marking every payment successful automatically, integrate an actual payment provider.
+
+### 4. Multiple Entry and Exit Gates
+
+Different gates may handle requests simultaneously.
+
+The system must coordinate them safely.
+
+### 5. Spot Allocation Strategy
+
+We could support:
+
+- Nearest available spot.
+- First available spot.
+- Vehicle-specific spot allocation.
+- Accessible parking spots.
+
+### 6. Database Persistence
+
+Possible database tables:
+
+```text
+Vehicles
+--------
+vehicle_id
+license_plate
+vehicle_type
+
+ParkingFloors
+-------------
+floor_id
+
+ParkingSpots
+------------
+spot_id
+floor_id
+spot_type
+is_occupied
+
+ParkingTickets
+--------------
+ticket_id
+vehicle_id
+spot_id
+entry_time
+exit_time
+status
+
+Payments
+--------
+payment_id
+ticket_id
+amount
+payment_status
+```
+
+---
+
+# 14. Common LLD Interview Questions
+
+### Q1. What is LLD?
+
+LLD is the process of designing the internal structure of a software application, including classes, methods, objects, and their relationships.
+
+### Q2. What is the difference between HLD and LLD?
+
+HLD focuses on overall architecture and components.
+
+LLD focuses on internal implementation details such as classes, methods, and relationships.
+
+### Q3. Why do we use Enums?
+
+Enums define a fixed set of predefined values and prevent inconsistent values.
+
+### Q4. Why do we use a separate ParkingSpot class?
+
+Because each parking spot has its own identity, type, availability, and allocated vehicle.
+
+### Q5. Why do we need a ParkingTicket?
+
+It records the parking session, including vehicle, allocated spot, entry time, and ticket status.
+
+### Q6. Why do we use a FeeCalculator class?
+
+To separate pricing logic from parking management.
+
+### Q7. What is Composition?
+
+Composition is a relationship where one object contains other objects as part of its structure.
+
+Example: A ParkingLot contains ParkingFloor objects.
+
+### Q8. How do you prevent two vehicles from getting the same spot?
+
+Use atomic allocation with database transactions or locks so only one request can reserve a spot at a time.
+
+### Q9. How would you add Electric Vehicle charging?
+
+Introduce charging-specific spot capabilities and charging functionality without unnecessarily modifying existing vehicle and parking logic.
+
+---
+
+# 15. Practical Exercises
+
+Try these exercises yourself.
+
+## Exercise 1: Add a Motorcycle
+
+Create a Motorcycle object using the Vehicle class.
+
+Requirements:
+
+- License plate.
+- Vehicle type.
+- Display vehicle details.
+
+## Exercise 2: Add a New Parking Floor
+
+Create two floors.
+
+Add three parking spots to each floor.
+
+Find an available car spot.
+
+## Exercise 3: Add Parking Exit
+
+Create a method that:
+
+1. Accepts a ticket.
+2. Calculates parking charges.
+3. Processes payment.
+4. Releases the parking spot.
+5. Updates ticket status.
+
+## Exercise 4: Add Electric Vehicle Parking
+
+Introduce:
+
+```python
+class SpotType(Enum):
+    BIKE = "bike"
+    CAR = "car"
+    LARGE = "large"
+    ELECTRIC = "electric"
+```
+
+Think about how you would support EV charging.
+
+## Exercise 5: Think Like an LLD Engineer
+
+Your parking lot now has:
+
+- 3 floors.
+- 100 parking spots.
+- 2 entry gates.
+- 2 exit gates.
+- 500 vehicles arriving simultaneously.
+
+Think about:
+
+1. How do you prevent double allocation?
+2. How do you find spots quickly?
+3. How do you manage tickets?
+4. How do you process payments?
+5. How do you handle a failed payment?
+
+---
+
+# 16. Day 6 Revision Checklist
+
+- [ ] Understand what LLD means.
+- [ ] Understand functional and non-functional requirements.
+- [ ] Identify classes from a problem statement.
+- [ ] Understand attributes and methods.
+- [ ] Understand Enums.
+- [ ] Create classes and objects in Python.
+- [ ] Understand relationships between classes.
+- [ ] Understand composition.
+- [ ] Understand the ParkingLot workflow.
+- [ ] Understand parking fee calculation.
+- [ ] Connect LLD with SOLID principles.
+- [ ] Understand basic concurrency problems.
+
+---
+
+# Final Takeaway
+
+When you receive an LLD problem, don't immediately start coding.
+
+Follow this sequence:
+
+1. Understand the requirements.
+2. Identify the entities.
+3. Identify the classes.
+4. Define Enums.
+5. Define attributes and methods.
+6. Establish relationships between classes.
+7. Draw a class diagram.
+8. Implement the design.
+9. Test the design with different scenarios.
+10. Think about scalability, concurrency, and future extensions.
+
+**Day 6 Completed – First Baby LLD: Parking Lot.**
